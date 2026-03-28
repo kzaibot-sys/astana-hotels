@@ -1,0 +1,12 @@
+{
+  "name": "astana-hotels",
+  "version": "1.0.0",
+  "description": "Каталог гостиниц Астаны из 2GIS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

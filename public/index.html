@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Гостиницы Астаны — Каталог 2GIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#08090c;
+  --bg2:#0e1017;
+  --card:#13151d;
+  --card-hover:#181b25;
+  --border:#1e2231;
+  --border2:#282d3e;
+  --text:#eaecf2;
+  --text2:#9399ab;
+  --text3:#585f74;
+  --accent:#c9a44e;
+  --accent2:#a6852f;
+  --accent-bg:rgba(201,164,78,.07);
+  --accent-bg2:rgba(201,164,78,.14);
+  --green:#2dd4a0;
+  --green-bg:rgba(45,212,160,.08);
+  --green-bg2:rgba(45,212,160,.15);
+  --pink:#e84393;
+  --pink-bg:rgba(232,67,147,.08);
+  --blue:#5b9cf6;
+  --blue-bg:rgba(91,156,246,.08);
+  --red:#f06060;
+  --red-bg:rgba(240,96,96,.07);
+  --wa:#25d366;
+  --wa-bg:rgba(37,211,102,.08);
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+  --font:'DM Sans',system-ui,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+  --header-h:64px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+
+html{font-size:15px;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{
+  font-family:var(--font);color:var(--text);background:var(--bg);
+  min-height:100vh;min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* ============ UTILITIES ============ */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* ============ HEADER ============ */
+.header{
+  position:sticky;top:0;z-index:100;
+  height:var(--header-h);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  background:rgba(8,9,12,.82);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--bg);
+}
+.logo-text{font-weight:700;font-size:1rem;letter-spacing:-.02em}
+.logo-text span{color:var(--text3);font-weight:400;margin-left:4px}
+
+.header-actions{display:flex;align-items:center;gap:8px}
+.btn-icon{
+  width:40px;height:40px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--card);
+  color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+}
+.btn-icon:hover,.btn-icon:active{background:var(--card-hover);color:var(--text);border-color:var(--border2)}
+.btn-icon svg{width:18px;height:18px}
+
+/* ============ HERO ============ */
+.hero{
+  padding:36px 20px 28px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);
+  width:600px;height:360px;
+  background:radial-gradient(ellipse,rgba(201,164,78,.06),transparent 70%);
+  pointer-events:none;
+}
+.hero h1{
+  font-family:var(--serif);
+  font-size:clamp(1.9rem,6vw,3.2rem);
+  font-weight:400;font-style:italic;
+  line-height:1.15;letter-spacing:-.01em;
+  color:var(--text);
+  position:relative;
+}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero-desc{
+  margin-top:10px;font-size:.92rem;color:var(--text3);
+  line-height:1.5;max-width:520px;
+}
+
+/* ============ STATS ============ */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  padding:0 20px 20px;
+}
+.stat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  text-align:center;transition:border-color .3s;
+}
+.stat:hover{border-color:var(--border2)}
+.stat-val{
+  font-family:var(--serif);font-style:italic;
+  font-size:1.8rem;line-height:1;
+}
+.stat:nth-child(1) .stat-val{color:var(--accent)}
+.stat:nth-child(2) .stat-val{color:var(--red)}
+.stat:nth-child(3) .stat-val{color:var(--green)}
+.stat-lbl{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-top:6px}
+
+/* ============ TOOLBAR ============ */
+.toolbar{
+  position:sticky;top:var(--header-h);z-index:90;
+  padding:12px 20px;
+  background:rgba(8,9,12,.88);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;gap:10px;
+}
+.toolbar-row{display:flex;gap:8px;align-items:center}
+
+.tabs{
+  display:flex;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);overflow:hidden;flex-shrink:0;
+}
+.tab{
+  padding:10px 16px;font-size:.82rem;font-weight:600;
+  border:none;cursor:pointer;background:transparent;color:var(--text3);
+  font-family:var(--font);transition:all .2s;
+  white-space:nowrap;position:relative;
+  -webkit-user-select:none;user-select:none;
+}
+.tab.active{background:var(--accent);color:var(--bg)}
+.tab:not(.active):active{background:var(--card-hover)}
+.tab .badge{
+  display:inline-block;margin-left:4px;
+  font-size:.68rem;font-weight:700;opacity:.6;
+}
+.tab.active .badge{opacity:.7}
+
+.search{
+  flex:1;position:relative;min-width:0;
+}
+.search input{
+  width:100%;height:42px;padding:0 14px 0 38px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-size:.9rem;font-family:var(--font);
+  outline:none;transition:border-color .25s;
+}
+.search input:focus{border-color:var(--accent)}
+.search input::placeholder{color:var(--text3)}
+.search-icon{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--text3);pointer-events:none;
+}
+.search-clear{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:6px;border:none;
+  background:var(--border);color:var(--text2);cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  font-size:.75rem;font-family:var(--font);
+}
+.search-clear.show{display:flex}
+
+/* ============ LIST (CARD LAYOUT — MOBILE FIRST) ============ */
+.list{
+  padding:14px 20px 100px;
+  display:flex;flex-direction:column;gap:10px;
+}
+
+.hotel-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  transition:all .25s;
+  animation:cardIn .35s ease-out both;
+}
+.hotel-card:active{transform:scale(.985)}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-num{
+  flex-shrink:0;width:28px;height:28px;border-radius:7px;
+  background:var(--accent-bg);color:var(--accent);
+  font-size:.7rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.card-title-wrap{flex:1;min-width:0}
+.card-title{font-weight:700;font-size:.95rem;line-height:1.3;word-wrap:break-word}
+.card-subtitle{font-size:.78rem;color:var(--text3);margin-top:1px}
+.card-2gis{
+  flex-shrink:0;
+  padding:6px 12px;border-radius:8px;
+  background:var(--accent-bg);border:1px solid rgba(201,164,78,.15);
+  color:var(--accent);text-decoration:none;
+  font-size:.72rem;font-weight:700;letter-spacing:.03em;
+  display:flex;align-items:center;gap:5px;
+  transition:all .2s;white-space:nowrap;
+}
+.card-2gis:hover,.card-2gis:active{background:var(--accent-bg2)}
+
+.card-body{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+
+.card-row{display:flex;align-items:flex-start;gap:10px}
+.card-row-icon{
+  flex-shrink:0;width:30px;height:30px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+}
+.card-row-icon svg{width:14px;height:14px}
+.card-row-icon.phone{background:var(--blue-bg);color:var(--blue)}
+.card-row-icon.addr{background:var(--accent-bg);color:var(--accent)}
+.card-row-icon.email{background:var(--pink-bg);color:var(--pink)}
+.card-row-icon.site{background:var(--green-bg);color:var(--green)}
+.card-row-content{flex:1;min-width:0;padding-top:5px}
+.card-row-content a{
+  color:inherit;text-decoration:none;font-size:.85rem;
+  transition:color .2s;display:block;line-height:1.5;
+  word-break:break-all;
+}
+.card-row-content a:hover{color:var(--accent)}
+.card-row-content .phone-link{color:var(--text);font-variant-numeric:tabular-nums}
+.card-row-content .addr-text{color:var(--text2);font-size:.84rem}
+.card-row-content .email-link{color:var(--blue)}
+.card-row-content .site-link{color:var(--green);font-weight:500}
+
+.card-socials{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:8px;
+  font-size:.76rem;font-weight:600;
+  text-decoration:none;transition:all .2s;
+  border:1px solid transparent;
+}
+.pill:active{transform:scale(.96)}
+.pill.ig{background:var(--pink-bg);color:var(--pink);border-color:rgba(232,67,147,.12)}
+.pill.wa{background:var(--wa-bg);color:var(--wa);border-color:rgba(37,211,102,.12)}
+.pill svg{width:13px;height:13px;flex-shrink:0}
+
+/* ============ EMPTY ============ */
+.empty{
+  text-align:center;padding:60px 20px;
+  display:none;flex-direction:column;align-items:center;gap:12px;
+}
+.empty.show{display:flex}
+.empty-icon{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text3);
+}
+.empty p{color:var(--text3);font-size:.95rem}
+.empty .reset-btn{
+  margin-top:4px;padding:10px 20px;border-radius:var(--radius-sm);
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);font-size:.85rem;font-weight:600;
+  cursor:pointer;font-family:var(--font);transition:all .2s;
+}
+.empty .reset-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ============ RESULT COUNT ============ */
+.result-info{
+  font-size:.78rem;color:var(--text3);padding:0 4px;
+  display:flex;align-items:center;gap:6px;
+}
+.result-info strong{color:var(--text2)}
+
+/* ============ EXPORT BOTTOM SHEET (MOBILE) ============ */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:80;
+  padding:12px 20px calc(12px + var(--safe-b));
+  background:rgba(8,9,12,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex;gap:8px;
+}
+.btn-export{
+  flex:1;height:46px;border-radius:var(--radius-sm);border:none;
+  font-family:var(--font);font-size:.85rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+}
+.btn-export:active{transform:scale(.97)}
+.btn-export.primary{background:var(--accent);color:var(--bg)}
+.btn-export.primary:hover{background:var(--accent2)}
+.btn-export.secondary{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.btn-export.secondary:hover{border-color:var(--border2)}
+.btn-export svg{width:16px;height:16px}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  z-index:200;
+  padding:12px 22px;border-radius:var(--radius-sm);
+  background:var(--green);color:var(--bg);
+  font-size:.85rem;font-weight:600;
+  opacity:0;pointer-events:none;
+  transition:all .3s;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ DESKTOP ENHANCEMENTS ============ */
+@media(min-width:768px){
+  .header{padding:0 32px}
+  .hero{padding:48px 32px 32px;text-align:center}
+  .hero-desc{margin:10px auto 0}
+  .stats{max-width:480px;margin:0 auto;padding:0 32px 28px}
+  .toolbar{padding:14px 32px;flex-direction:row;align-items:center;justify-content:space-between}
+  .toolbar-row{flex:unset}
+  .toolbar-row:last-child{flex:1;max-width:400px}
+  .list{
+    padding:20px 32px 100px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
+    gap:12px;
+  }
+  .stat{padding:20px}
+  .stat-val{font-size:2.2rem}
+  .bottom-bar{
+    padding:14px 32px calc(14px + var(--safe-b));
+    justify-content:flex-end;
+  }
+  .btn-export{flex:unset;padding:0 28px}
+}
+
+@media(min-width:1200px){
+  .list{
+    grid-template-columns:repeat(3,1fr);
+    max-width:1400px;margin:0 auto;
+    padding:20px 40px 100px;
+  }
+  .header{padding:0 40px}
+  .hero{padding:56px 40px 36px}
+  .stats{padding:0 40px 32px}
+  .toolbar{padding:14px 40px}
+  .bottom-bar{padding:14px 40px calc(14px + var(--safe-b))}
+}
+
+/* ============ SCROLL TO TOP ============ */
+.scroll-top{
+  position:fixed;bottom:80px;right:20px;z-index:90;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:all .3s;
+  box-shadow:var(--shadow);
+}
+.scroll-top.show{opacity:1;pointer-events:auto}
+.scroll-top:hover{border-color:var(--accent);color:var(--accent)}
+.scroll-top svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">A</div>
+    <div class="logo-text">Астана<span>hotels</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="exportCSV()" title="Скачать CSV">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Гостиницы <em>Астаны</em></h1>
+  <p class="hero-desc">287 отелей из 2GIS — контакты, адреса, ссылки. Разделены по наличию собственного сайта.</p>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-val" data-target="287">0</div><div class="stat-lbl">Всего</div></div>
+  <div class="stat"><div class="stat-val" data-target="198">0</div><div class="stat-lbl">Без сайта</div></div>
+  <div class="stat"><div class="stat-val" data-target="89">0</div><div class="stat-lbl">С сайтом</div></div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-row">
+    <div class="tabs">
+      <button class="tab active" data-tab="without" onclick="setTab('without',this)">Без сайта<span class="badge" id="bNo"></span></button>
+      <button class="tab" data-tab="with" onclick="setTab('with',this)">С сайтом<span class="badge" id="bYes"></span></button>
+      <button class="tab" data-tab="all" onclick="setTab('all',this)">Все<span class="badge" id="bAll"></span></button>
+    </div>
+    <div class="result-info" id="resultInfo"></div>
+  </div>
+  <div class="toolbar-row">
+    <div class="search">
+      <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="q" placeholder="Поиск..." oninput="onSearch()">
+      <button class="search-clear" id="clearBtn" onclick="clearSearch()">&#10005;</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="list" id="list"></div>
+
+<!-- EMPTY STATE -->
+<div class="empty" id="empty">
+  <div class="empty-icon">
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  </div>
+  <p>Ничего не найдено</p>
+  <button class="reset-btn" onclick="clearSearch()">Сбросить поиск</button>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <button class="btn-export secondary" onclick="exportCSV()">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    CSV
+  </button>
+  <button class="btn-export primary" onclick="exportXLSX()">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+    Excel XLSX
+  </button>
+</div>
+
+<!-- SCROLL TO TOP -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="hotels_data.js"></script>
+<script>
+const SVG = {
+  phone: '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  pin: '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  mail: '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+  globe: '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  ext: '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'
+};
+
+let currentTab = 'without';
+let allData = [];
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function init(){
+  allData = [
+    ...HOTEL_DATA.without_site.map(h=>({...h,_site:false})),
+    ...HOTEL_DATA.with_site.map(h=>({...h,_site:true}))
+  ];
+  const nw=HOTEL_DATA.without_site.length, ws=HOTEL_DATA.with_site.length;
+  document.getElementById('bNo').textContent=nw;
+  document.getElementById('bYes').textContent=ws;
+  document.getElementById('bAll').textContent=allData.length;
+  animateCounters();
+  render();
+}
+
+function setTab(t,btn){
+  currentTab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function getFiltered(){
+  const q=document.getElementById('q').value.toLowerCase().trim();
+  let list;
+  if(currentTab==='without') list=allData.filter(h=>!h._site);
+  else if(currentTab==='with') list=allData.filter(h=>h._site);
+  else list=[...allData];
+  if(q){
+    list=list.filter(h=>{
+      return [h.name,h.address,...h.phones,...h.emails,h.website,h.instagram]
+        .join(' ').toLowerCase().includes(q);
+    });
+  }
+  return list;
+}
+
+function render(){
+  const list=getFiltered();
+  const el=document.getElementById('list');
+  const empty=document.getElementById('empty');
+  const info=document.getElementById('resultInfo');
+
+  if(!list.length){
+    el.innerHTML='';
+    empty.classList.add('show');
+    info.innerHTML='';
+    return;
+  }
+  empty.classList.remove('show');
+
+  const total=currentTab==='without'?HOTEL_DATA.without_site.length:
+    currentTab==='with'?HOTEL_DATA.with_site.length:allData.length;
+  if(list.length<total) info.innerHTML=`Найдено: <strong>${list.length}</strong> из ${total}`;
+  else info.innerHTML='';
+
+  const frag=document.createDocumentFragment();
+  list.forEach((h,i)=>{
+    const card=document.createElement('div');
+    card.className='hotel-card';
+    card.style.animationDelay=(Math.min(i,20)*25)+'ms';
+
+    const parts=h.name.split(', ');
+    const main=esc(parts[0]);
+    const sub=parts.length>1?parts.slice(1).join(', '):'';
+
+    let body='';
+
+    // Address
+    if(h.address){
+      body+=`<div class="card-row">
+        <div class="card-row-icon addr">${SVG.pin}</div>
+        <div class="card-row-content"><span class="addr-text">${esc(h.address)}</span></div>
+      </div>`;
+    }
+
+    // Phones
+    if(h.phones.length){
+      const ph=h.phones.map(p=>`<a href="tel:${p.replace(/[^+\d]/g,'')}" class="phone-link">${esc(p)}</a>`).join('');
+      body+=`<div class="card-row">
+        <div class="card-row-icon phone">${SVG.phone}</div>
+        <div class="card-row-content">${ph}</div>
+      </div>`;
+    }
+
+    // Email
+    if(h.emails.length){
+      const em=h.emails.map(e=>`<a href="mailto:${esc(e)}" class="email-link">${esc(e)}</a>`).join('');
+      body+=`<div class="card-row">
+        <div class="card-row-icon email">${SVG.mail}</div>
+        <div class="card-row-content">${em}</div>
+      </div>`;
+    }
+
+    // Website
+    if(h.website){
+      const url=h.website.startsWith('http')?h.website:'http://'+h.website;
+      body+=`<div class="card-row">
+        <div class="card-row-icon site">${SVG.globe}</div>
+        <div class="card-row-content"><a href="${esc(url)}" target="_blank" rel="noopener" class="site-link">${esc(h.website)}</a></div>
+      </div>`;
+    }
+
+    // Socials
+    let socials='';
+    if(h.instagram){
+      socials+=`<a class="pill ig" href="https://instagram.com/${esc(h.instagram)}" target="_blank" rel="noopener">${SVG.ig} ${esc(h.instagram)}</a>`;
+    }
+    if(h.whatsapp){
+      socials+=`<a class="pill wa" href="${esc(h.whatsapp)}" target="_blank" rel="noopener">${SVG.wa} WhatsApp</a>`;
+    }
+    if(socials) body+=`<div class="card-socials">${socials}</div>`;
+
+    card.innerHTML=`
+      <div class="card-head">
+        <div class="card-num">${i+1}</div>
+        <div class="card-title-wrap">
+          <div class="card-title">${main}</div>
+          ${sub?`<div class="card-subtitle">${esc(sub)}</div>`:''}
+        </div>
+        <a class="card-2gis" href="${esc(h.link_2gis)}" target="_blank" rel="noopener">
+          ${SVG.ext} 2GIS
+        </a>
+      </div>
+      <div class="card-body">${body}</div>`;
+
+    frag.appendChild(card);
+  });
+
+  el.innerHTML='';
+  el.appendChild(frag);
+}
+
+function onSearch(){
+  const v=document.getElementById('q').value;
+  document.getElementById('clearBtn').classList.toggle('show',v.length>0);
+  render();
+}
+
+function clearSearch(){
+  document.getElementById('q').value='';
+  document.getElementById('clearBtn').classList.remove('show');
+  render();
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function exportCSV(){
+  const list=getFiltered();
+  if(!list.length){toast('Нет данных для экспорта');return}
+  const e=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const h=['Название','Адрес','Телефоны','Email','Сайт','Instagram','WhatsApp','Ссылка 2GIS'];
+  let csv='\uFEFF'+h.map(e).join(';')+'\n';
+  list.forEach(r=>{
+    csv+=[r.name,r.address||'',r.phones.join(', '),r.emails.join(', '),
+      r.website||'',r.instagram?'https://instagram.com/'+r.instagram:'',
+      r.whatsapp||'',r.link_2gis].map(e).join(';')+'\n';
+  });
+  download(csv,'text/csv;charset=utf-8;',`гостиницы_${currentTab}.csv`);
+  toast('CSV скачан');
+}
+
+function exportXLSX(){
+  const list=getFiltered();
+  if(!list.length){toast('Нет данных для экспорта');return}
+  // Build a simple HTML table and download as .xls (opens in Excel)
+  const h=['#','Название','Адрес','Телефоны','Email','Сайт','Instagram','WhatsApp','Ссылка 2GIS'];
+  let html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body><table border="1">';
+  html+='<tr>'+h.map(c=>'<th style="background:#d4a853;color:#000;font-weight:bold;padding:8px">'+esc(c)+'</th>').join('')+'</tr>';
+  list.forEach((r,i)=>{
+    const row=[i+1,r.name,r.address||'',r.phones.join(', '),r.emails.join(', '),
+      r.website||'',r.instagram?'https://instagram.com/'+r.instagram:'',
+      r.whatsapp?'WhatsApp':'',r.link_2gis];
+    html+='<tr>'+row.map(c=>'<td style="padding:6px">'+esc(String(c))+'</td>').join('')+'</tr>';
+  });
+  html+='</table></body></html>';
+  download(html,'application/vnd.ms-excel;charset=utf-8;',`гостиницы_${currentTab}.xls`);
+  toast('Excel скачан');
+}
+
+function download(content,type,name){
+  const b=new Blob([content],{type});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// Animate counters
+function animateCounters(){
+  document.querySelectorAll('.stat-val').forEach(el=>{
+    const target=parseInt(el.dataset.target)||0;
+    let cur=0;const step=Math.max(1,Math.floor(target/35));
+    const iv=setInterval(()=>{
+      cur+=step;if(cur>=target){cur=target;clearInterval(iv)}
+      el.textContent=cur;
+    },25);
+  });
+}
+
+// Scroll to top button
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollTop').classList.toggle('show',window.scrollY>400);
+},{passive:true});
+
+init();
+</script>
+</body>
+</html>
